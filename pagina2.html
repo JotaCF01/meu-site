@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Netflix - Carol & Jean</title>
+    <link rel="shortcut icon" href="/Index/favicon.ico" type="image/x-icon">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Pacifico&family=Sacramento&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+        }
+        
+        body {
+            background-color: #141414;
+            color: #fff;
+            overflow-x: hidden;
+        }
+        
+        /* Navbar superior */
+        .navbar {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 40px;
+            background-color: #141414; /* Cor sólida fixa */
+            z-index: 1000;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3); /* Sombra constante */
+        }
+        
+        .logo {
+            width: 120px;
+            height: auto;
+        }
+        
+        .logo svg {
+            width: 100%;
+            height: auto;
+            fill: #e50914;
+        }
+        
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 25px;
+        }
+        
+        .nav-links a {
+            color: #fff;
+            text-decoration: none;
+            font-size: 14px;
+            transition: color 0.3s;
+        }
+        
+        .nav-links a:hover {
+            color: #b3b3b3;
+        }
+        
+        .nav-icons {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+        
+        .nav-icons i {
+            color: #fff;
+            font-size: 20px;
+            cursor: pointer;
+        }
+        
+        .profile-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 4px;
+            overflow: hidden;
+            background: #333;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.3s;
+        }
+        
+        .profile-icon:hover {
+            transform: scale(1.1);
+        }
+        
+        /* Banner principal */
+        .hero-banner {
+            position: relative;
+            height: 65vh;
+            background: linear-gradient(to right, rgba(0,0,0,0.9) 0%, rgba(0,0,0,0.5) 100%), 
+                        url('Other_Fotos/bla.jpeg');
+            background-size: cover;
+            background-position: center center;
+            display: flex;
+            align-items: center;
+            padding: 0 60px;
+            margin-top: 70px;
+        }
+        
+        .hero-content {
+            max-width: 600px;
+            z-index: 2;
+        }
+        
+        /* CASAIS com logo Netflix conforme exemplo */
+        .couples-container {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 5px;
+        }
+        
+        .netflix-logo-small {
+            width: 20px;
+            height: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .netflix-logo-small img {
+            width: 100%;
+            height: auto;
+            object-fit: contain;
+        }
+        
+        .couples-label {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: #fff;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+        
+        /* Fonte especial para "Jean & Carol" */
+        .hero-title {
+            font-size: 5rem;
+            font-weight: normal;
+            margin-bottom: 5px;
+            text-shadow: 2px 2px 8px rgba(0,0,0,0.7);
+            font-family: 'Dancing Script', cursive;
+            color: #fff;
+            letter-spacing: 1px;
+        }
+        
+        /* Subtítulo com fonte menor e cor verde para "Juntos Desde" */
+        .hero-subtitle {
+            font-size: 1.1rem; /* Fonte reduzida igual à descrição */
+            font-weight: 400;
+            margin-bottom: 25px;
+            text-shadow: 1px 1px 4px rgba(0,0,0,0.7);
+        }
+        
+        .together-text {
+            color: #46d369; /* Verde Netflix */
+        }
+        
+        .year-text {
+            color: #fff; /* Branco */
+        }
+        
+        .divider {
+            color: #808080; /* Cinza */
+            margin: 0 8px;
+        }
+        
+        .love-text {
+            color: #fff; /* Branco */
+        }
+        
+        .hero-tags {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+        
+        .tag {
+            background-color: rgba(51, 51, 51, 0.7);
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 14px;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
+        }
+        
+        /* Descrição conforme imagem exemplo */
+        .description-container {
+            margin-bottom: 30px;
+            max-width: 500px;
+        }
+        
+        .description-title-container {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        
+        .description-title {
+            font-size: 1.4rem;
+            font-weight: 600;
+            color: #fff;
+            text-shadow: 1px 1px 3px rgba(0,0,0,0.7);
+        }
+        
+        .top10-icon {
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .top10-icon img {
+            width: 100%;
+            height: auto;
+            object-fit: contain;
+        }
+        
+        .hero-description {
+            font-size: 1.1rem; /* Fonte mantida */
+            line-height: 1.6;
+            text-shadow: 1px 1px 3px rgba(0,0,0,0.7);
+            color: #fff;
+        }
+        
+        /* Botões de ação */
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+        
+        .btn-play, .btn-favorite {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            padding: 10px 25px;
+            border-radius: 4px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: none;
+        }
+        
+        .btn-play {
+            background-color: #fff;
+            color: #000;
+        }
+        
+        .btn-play:hover {
+            background-color: rgba(255, 255, 255, 0.8);
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(255, 255, 255, 0.2);
+        }
+        
+        .btn-favorite {
+            background-color: #e50914; /* Vermelho Netflix como padrão */
+            color: #fff;
+            cursor: default; /* Remove cursor pointer */
+        }
+        
+        .btn-favorite:hover {
+            background-color: #e50914; /* Mantém vermelho ao passar mouse */
+            transform: none; /* Remove efeito de escala */
+        }
+        
+        /* Texto abaixo dos botões conforme exemplo */
+        .favorite-info {
+            color: #808080;
+            font-size: 0.9rem;
+            line-height: 1.4;
+        }
+        
+        .favorite-info strong {
+            color: #b3b3b3;
+        }
+        
+        .written-by-line, .destined-to-line {
+            display: block;
+        }
+        
+        /* Seção Nossos Melhores Momentos */
+        .moments-section {
+            padding: 40px 60px;
+        }
+        
+        .section-title {
+            font-size: 1.8rem;
+            font-weight: 600;
+            margin-bottom: 30px;
+        }
+        
+        .moments-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+            gap: 25px;
+        }
+        
+        .moment-card {
+            position: relative;
+            border-radius: 8px;
+            overflow: hidden;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            height: 200px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.5);
+        }
+        
+        .moment-card:hover {
+            transform: translateY(-10px) scale(1.05);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.7);
+            z-index: 10;
+        }
+        
+        /* Efeito de brilho ao passar o mouse */
+        .moment-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(45deg, rgba(229, 9, 20, 0.2) 0%, rgba(255, 255, 255, 0.1) 100%);
+            opacity: 0;
+            transition: opacity 0.4s;
+            z-index: 1;
+        }
+        
+        .moment-card:hover::before {
+            opacity: 1;
+        }
+        
+        .moment-card img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.8s;
+        }
+        
+        .moment-card:hover img {
+            transform: scale(1.1);
+        }
+        
+        .moment-overlay {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: linear-gradient(to top, rgba(0,0,0,0.9) 0%, rgba(0,0,0,0) 100%);
+            padding: 20px;
+            transform: translateY(10px);
+            transition: transform 0.4s;
+            z-index: 2;
+        }
+        
+        .moment-card:hover .moment-overlay {
+            transform: translateY(0);
+        }
+        
+        .moment-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+        
+        .moment-year {
+            font-size: 14px;
+            color: #b3b3b3;
+        }
+        
+        /* Rodapé simplificado */
+        .simple-footer {
+            padding: 30px 60px;
+            text-align: center;
+            color: #808080;
+            font-size: 14px;
+            border-top: 1px solid #333;
+            margin-top: 40px;
+        }
+        
+        /* Responsividade */
+        @media (max-width: 1024px) {
+            .hero-title {
+                font-size: 4rem;
+            }
+            
+            .hero-banner {
+                height: 60vh;
+            }
+            
+            .moment-card {
+                height: 180px;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .navbar {
+                padding: 20px;
+            }
+            
+            .hero-banner {
+                height: 55vh;
+                padding: 0 20px;
+                margin-top: 60px;
+            }
+            
+            .hero-title {
+                font-size: 3.5rem;
+            }
+            
+            .hero-description {
+                font-size: 1rem;
+            }
+            
+            .moments-section {
+                padding: 30px 20px;
+            }
+            
+            .moment-card {
+                height: 170px;
+            }
+            
+            .simple-footer {
+                padding: 20px;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .hero-title {
+                font-size: 2.8rem;
+            }
+            
+            .hero-banner {
+                height: 50vh;
+            }
+            
+            .action-buttons {
+                flex-wrap: wrap;
+            }
+            
+            .moments-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .moment-card {
+                height: 160px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="logo">
+            <svg viewBox="0 0 1024 276">
+                <path d="M140.803 258.904c-15.404 2.705-31.079 3.516-47.294 5.676l-49.458-144.856v151.073c-15.404 1.621-29.457 3.783-44.051 5.945v-276.742h41.08l56.212 157.021v-157.021h43.511v258.904zm85.131-157.558c16.757 0 42.431-.811 57.835-.811v43.24c-19.189 0-41.619 0-57.835.811v64.322c25.405-1.621 50.809-3.785 76.482-4.596v41.617l-119.724 9.461v-255.39h119.724v43.241h-76.482v58.105zm237.284-58.104h-44.862v198.908c-14.594 0-29.188 0-43.239.539v-199.447h-44.862v-43.242h132.965l-.002 43.242zm70.266 55.132h59.187v43.24h-59.187v98.104h-42.433v-239.718h120.808v43.241h-78.375v55.133zm148.641 103.507c24.594.539 49.456 2.434 73.51 3.783v42.701c-38.646-2.434-77.293-4.863-116.75-5.676v-242.689h43.24v201.881zm109.994 49.457c13.783.812 28.377 1.623 42.43 3.242v-254.58h-42.43v251.338zm231.881-251.338l-54.863 131.615 54.863 145.127c-16.217-2.162-32.432-5.135-48.648-7.838l-31.078-79.994-31.617 73.51c-15.678-2.705-30.812-3.516-46.484-5.678l55.672-126.75-50.269-129.992h46.482l28.377 72.699 30.27-72.699h47.295z" fill="#e50914"/>
+            </svg>
+        </div>
+        
+        <div class="nav-links">
+            <a href="#" id="home-link">Início</a>
+            <a href="#">Séries</a>
+            <a href="#">Filmes</a>
+            <a href="#">Bombando</a>
+            <a href="#">Minha lista</a>
+        </div>
+        
+        <div class="nav-icons">
+            <i class="fas fa-search"></i>
+            <i class="fas fa-bell"></i>
+            <div class="profile-icon" id="back-to-profile">C</div>
+        </div>
+    </nav>
+    
+    <!-- Banner Principal -->
+    <section class="hero-banner">
+        <div class="hero-content">
+            <!-- CASAIS com logo Netflix conforme exemplo -->
+            <div class="couples-container">
+                <div class="netflix-logo-small">
+                    <img src="Fotos/Netflix logo.png" alt="Logo Netflix">
+                </div>
+                <div class="couples-label">CASAIS</div>
+            </div>
+            
+            <!-- Nome do casal -->
+            <h1 class="hero-title">Carol & Jean</h1>
+            
+            <!-- Subtítulo com fonte menor e cores diferentes -->
+            <div class="hero-subtitle">
+                <span class="together-text">Juntos Desde</span>
+                <span class="year-text"> 2024</span>
+                <span class="divider">•</span>
+                <span class="love-text">1º Grande Amor</span>
+            </div>
+            
+            <!-- Tags -->
+            <div class="hero-tags">
+                <span class="tag">Romântico</span>
+                <span class="tag">Comédia</span>
+                <span class="tag">Inspirador</span>
+            </div>
+            
+            <!-- Descrição conforme imagem exemplo -->
+            <div class="description-container">
+                <div class="description-title-container">
+                    <div class="description-title">Melhores Casais do Mundo</div>
+                    <div class="top10-icon">
+                        <img src="Fotos/top10.png" alt="Top 10">
+                    </div>
+                </div>
+                <p class="hero-description">
+                    Em uma noite de Carnaval, dois amigos se encontram por acaso e descobrem uma conexão inesperada. Entre imprevistos e momentos simples, a história prova que o melhor da vida, às vezes, nasce sem planejamento.
+                </p>
+            </div>
+            
+            <!-- Botões de ação -->
+            <div class="action-buttons">
+                <button class="btn-play" id="watch-btn">
+                    <i class="fas fa-play"></i> Assistir
+                </button>
+                <button class="btn-favorite">
+                    <i class="fas fa-check"></i> Favorito
+                </button>
+            </div>
+            
+            <!-- Informação do favorito conforme exemplo -->
+            <div class="favorite-info">
+                <span class="written-by-line">Escrito por: <strong>Jean</strong></span>
+                <span class="destined-to-line">Destinado á: <strong>Carol</strong></span>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Seção Nossos Melhores Momentos -->
+    <section class="moments-section">
+        <h2 class="section-title">Nossos Momentos</h2>
+        
+        <div class="moments-grid">
+            <!-- Momento 1 -->
+            <div class="moment-card">
+               <img src="Other_Fotos/momento1.jpeg" alt="">
+                <div class="moment-overlay">
+                    <div class="moment-title">Primeira Foto</div>
+                    <div class="moment-year">2024</div>
+                </div>
+            </div>
+            
+            <!-- Momento 2 -->
+            <div class="moment-card">
+                <img src="Other_Fotos/momento2.jpeg" alt="">
+                <div class="moment-overlay">
+                    <div class="moment-title">Passeio Com a Nick</div>
+                    <div class="moment-year">2024</div>
+                </div>
+            </div>
+            
+            <!-- Momento 3 -->
+            <div class="moment-card">
+                <img src="Other_Fotos/momento3.jpg" alt="">
+                <div class="moment-overlay">
+                    <div class="moment-title">Noite Natalina</div>
+                    <div class="moment-year">2024</div>
+                </div>
+            </div>
+            
+            <!-- Momento 4 -->
+            <div class="moment-card">
+                <img src="Other_Fotos/momento4.jpeg" alt="">
+                <div class="moment-overlay">
+                    <div class="moment-title">Tarde na Praça</div>
+                    <div class="moment-year">2025</div>
+                </div>
+            </div>
+            
+            <!-- Momento 5 -->
+            <div class="moment-card">
+                <img src="Other_Fotos/momento5.jpg" alt="">
+                <div class="moment-overlay">
+                    <div class="moment-title">Celebração do Amor</div>
+                    <div class="moment-year">2025</div>
+                </div>
+            </div>
+            
+            <!-- Momento 6 -->
+            <div class="moment-card">
+                <img src="Other_Fotos/momento6.jpg" alt="">
+                <div class="moment-overlay">
+                    <div class="moment-title">Paz no Campo</div>
+                    <div class="moment-year">2025</div>
+                </div>
+        </div>
+    </section>
+    
+    <!-- Rodapé simplificado -->
+    <footer class="simple-footer">
+        <p>© Netflix - Carol & Jean</p>
+    </footer>
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Botão "Início" - leva para página de seleção de perfil
+            const homeLink = document.getElementById('home-link');
+            homeLink.addEventListener('click', function(e) {
+                e.preventDefault();
+                // Em um projeto real, descomente a linha abaixo:
+                 window.location.href = "index.html";
+            });
+            
+            // Botão "Assistir" - leva para página 3
+            const watchBtn = document.getElementById('watch-btn');
+            watchBtn.addEventListener('click', function() {
+                // Em um projeto real, descomente a linha abaixo:
+                 window.location.href = "pagina3.html";
+            });
+            
+            // Cards de momentos - apenas efeitos visuais
+            const momentCards = document.querySelectorAll('.moment-card');
+            momentCards.forEach(card => {
+                card.addEventListener('click', function() {
+                    // Apenas efeito visual - animação já está no CSS
+                });
+            });
+            
+            // Botão para voltar para a primeira página (ícone C)
+            const backToProfile = document.getElementById('back-to-profile');
+            backToProfile.addEventListener('click', function() {
+                // Em um projeto real, descomente a linha abaixo:
+                    window.location.href = "index.html";
+            });
+            
+            // Tecla ESC para voltar à página inicial
+            document.addEventListener('keydown', function(e) {
+                    window.location.href = "index.html";
+            });
+        });
+    </script>
+</body>
+</html>

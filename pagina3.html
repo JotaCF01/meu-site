@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Carol & Jean</title>
+    <link rel="shortcut icon" href="/Index/favicon.ico" type="image/x-icon">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+        }
+        
+        body {
+            background-color: #000;
+            color: #fff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow: hidden;
+        }
+        
+        /* Loading Screen */
+        .loading-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: #000;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            transition: opacity 0.5s ease;
+        }
+        
+        .loading-screen.fade-out {
+            opacity: 0;
+            pointer-events: none;
+        }
+        
+        .loading-spinner {
+            width: 60px;
+            height: 60px;
+            border: 4px solid rgba(229, 9, 20, 0.3);
+            border-top: 4px solid #e50914;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-bottom: 20px;
+        }
+        
+        .loading-text {
+            font-size: 18px;
+            color: #aaa;
+            letter-spacing: 1px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        /* Player */
+        .player-container {
+            width: 100vw;
+            height: 100vh;
+            background-color: #000;
+            position: relative;
+            opacity: 0;
+            animation: fadeIn 0.3s ease forwards;
+            animation-delay: 0.8s;
+        }
+        
+        @keyframes fadeIn {
+            to {
+                opacity: 1;
+            }
+        }
+        
+        #videoPlayer {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            outline: none;
+        }
+        
+        .player-controls {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            padding: 20px 30px;
+            background: linear-gradient(to top, rgba(0, 0, 0, 0.9), transparent);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            z-index: 20;
+        }
+        
+        .player-container:hover .player-controls {
+            opacity: 1;
+        }
+        
+        .progress-bar {
+            width: 100%;
+            height: 4px;
+            background-color: rgba(255, 255, 255, 0.2);
+            border-radius: 2px;
+            margin-bottom: 20px;
+            cursor: pointer;
+            position: relative;
+        }
+        
+        .progress {
+            height: 100%;
+            background-color: #e50914;
+            border-radius: 2px;
+            width: 0%;
+            position: relative;
+        }
+        
+        .progress::after {
+            content: '';
+            position: absolute;
+            right: -6px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 12px;
+            height: 12px;
+            background-color: #e50914;
+            border-radius: 50%;
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+        
+        .progress-bar:hover .progress::after {
+            opacity: 1;
+        }
+        
+        .time-display {
+            display: flex;
+            justify-content: space-between;
+            font-size: 14px;
+            color: #aaa;
+            margin-bottom: 20px;
+        }
+        
+        .control-buttons {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .left-controls, .right-controls {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+        
+        .control-btn {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 20px;
+            cursor: pointer;
+            transition: color 0.2s, transform 0.1s;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+        }
+        
+        .control-btn:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+            transform: scale(1.1);
+        }
+        
+        .play-pause-btn {
+            font-size: 24px;
+            background-color: rgba(0, 0, 0, 0.5);
+        }
+        
+        .volume-container {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .volume-slider {
+            width: 80px;
+            height: 4px;
+            background-color: rgba(255, 255, 255, 0.2);
+            border-radius: 2px;
+            position: relative;
+            cursor: pointer;
+        }
+        
+        .volume-level {
+            height: 100%;
+            background-color: #e50914;
+            border-radius: 2px;
+            width: 70%;
+        }
+        
+        /* Estilo para quando estiver em tela cheia */
+        .player-container:fullscreen {
+            width: 100%;
+            height: 100%;
+            background-color: #000;
+        }
+        
+        .player-container:fullscreen #videoPlayer {
+            object-fit: contain;
+        }
+        
+        /* Controles para dispositivos móveis */
+        @media (max-width: 768px) {
+            .player-controls {
+                padding: 15px;
+            }
+            
+            .control-btn {
+                font-size: 18px;
+                width: 36px;
+                height: 36px;
+            }
+            
+            .play-pause-btn {
+                font-size: 22px;
+            }
+            
+            .volume-slider {
+                width: 60px;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .left-controls, .right-controls {
+                gap: 10px;
+            }
+            
+            .volume-slider {
+                width: 50px;
+            }
+            
+            .loading-spinner {
+                width: 50px;
+                height: 50px;
+            }
+            
+            .loading-text {
+                font-size: 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Loading Screen -->
+    <div class="loading-screen" id="loadingScreen">
+        <div class="loading-spinner"></div>
+        <div class="loading-text">CARREGANDO...</div>
+    </div>
+    
+    <!-- Player -->
+    <div class="player-container" id="playerContainer">
+        <video id="videoPlayer" src="/Index/Other_Fotos/vídeo_final_Precise_Proteus.mp4"></video>
+        
+        <div class="player-controls">
+            <div class="progress-bar" id="progressBar">
+                <div class="progress" id="progress"></div>
+            </div>
+            
+            <div class="time-display">
+                <span id="currentTime">0:00</span>
+                <span id="duration">0:00</span>
+            </div>
+            
+            <div class="control-buttons">
+                <div class="left-controls">
+                    <button class="control-btn play-pause-btn" id="playPauseBtn">
+                        <i class="fas fa-play"></i>
+                    </button>
+                    <button class="control-btn" id="rewindBtn">
+                        <i class="fas fa-backward"></i>
+                    </button>
+                    <button class="control-btn" id="forwardBtn">
+                        <i class="fas fa-forward"></i>
+                    </button>
+                    
+                    <div class="volume-container">
+                        <button class="control-btn" id="volumeBtn">
+                            <i class="fas fa-volume-up"></i>
+                        </button>
+                        <div class="volume-slider" id="volumeSlider">
+                            <div class="volume-level" id="volumeLevel"></div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="right-controls">
+                    <button class="control-btn" id="fullscreenBtn">
+                        <i class="fas fa-expand"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Elementos do DOM
+        const loadingScreen = document.getElementById('loadingScreen');
+        const videoPlayer = document.getElementById('videoPlayer');
+        const playerContainer = document.getElementById('playerContainer');
+        const playPauseBtn = document.getElementById('playPauseBtn');
+        const progressBar = document.getElementById('progressBar');
+        const progress = document.getElementById('progress');
+        const currentTimeEl = document.getElementById('currentTime');
+        const durationEl = document.getElementById('duration');
+        const volumeBtn = document.getElementById('volumeBtn');
+        const volumeSlider = document.getElementById('volumeSlider');
+        const volumeLevel = document.getElementById('volumeLevel');
+        const rewindBtn = document.getElementById('rewindBtn');
+        const forwardBtn = document.getElementById('forwardBtn');
+        const fullscreenBtn = document.getElementById('fullscreenBtn');
+        
+        // Estado do player
+        let isVideoPlaying = false;
+        let isFullscreen = false;
+        
+        // Função para voltar à página anterior
+        function goBackToPreviousPage() {
+            // Verifica se podemos voltar no histórico do navegador
+            if (window.history.length > 1) {
+                window.history.back();
+            } else {
+                // Se não houver histórico, redireciona para a página específica
+                window.location.href = '/Index/pagina2.html';
+            }
+        }
+        
+        // Função para esconder a tela de loading
+        function hideLoadingScreen() {
+            // Pequeno delay para garantir que o vídeo está pronto
+            setTimeout(() => {
+                loadingScreen.classList.add('fade-out');
+                
+                // Remover completamente após a animação
+                setTimeout(() => {
+                    loadingScreen.style.display = 'none';
+                    // Iniciar reprodução automática após o loading
+                    videoPlayer.play().catch(e => {
+                        console.log("Reprodução automática bloqueada pelo navegador");
+                    });
+                }, 500);
+            }, 800);
+        }
+        
+        // Inicializar player
+        function initPlayer() {
+            // Esconder loading quando o vídeo estiver pronto
+            videoPlayer.addEventListener('loadedmetadata', () => {
+                updateVideoDuration();
+                hideLoadingScreen();
+            });
+            
+            // Caso o vídeo já esteja em cache ou carregue muito rápido
+            if (videoPlayer.readyState >= 3) {
+                setTimeout(hideLoadingScreen, 800);
+            }
+            
+            // Fallback: esconder loading após 2 segundos no máximo
+            setTimeout(hideLoadingScreen, 2000);
+            
+            // Eventos do player de vídeo
+            videoPlayer.addEventListener('timeupdate', updateProgress);
+            videoPlayer.addEventListener('play', updatePlayPauseIcon);
+            videoPlayer.addEventListener('pause', updatePlayPauseIcon);
+            videoPlayer.addEventListener('click', togglePlayPause);
+            
+            // Eventos dos controles
+            playPauseBtn.addEventListener('click', togglePlayPause);
+            progressBar.addEventListener('click', seekVideo);
+            volumeSlider.addEventListener('click', adjustVolume);
+            rewindBtn.addEventListener('click', () => seekRelative(-10));
+            forwardBtn.addEventListener('click', () => seekRelative(10));
+            fullscreenBtn.addEventListener('click', toggleFullscreen);
+            volumeBtn.addEventListener('click', toggleMute);
+            
+            // Eventos de tela cheia
+            document.addEventListener('fullscreenchange', handleFullscreenChange);
+            document.addEventListener('webkitfullscreenchange', handleFullscreenChange);
+            document.addEventListener('mozfullscreenchange', handleFullscreenChange);
+            document.addEventListener('MSFullscreenChange', handleFullscreenChange);
+            
+            // Configurar volume inicial
+            videoPlayer.volume = 0.7;
+            updateVolumeDisplay();
+        }
+        
+        // Alternar play/pause
+        function togglePlayPause(e) {
+            e.stopPropagation();
+            if (videoPlayer.paused) {
+                videoPlayer.play();
+            } else {
+                videoPlayer.pause();
+            }
+        }
+        
+        // Atualizar ícone do botão play/pause
+        function updatePlayPauseIcon() {
+            if (videoPlayer.paused) {
+                playPauseBtn.innerHTML = '<i class="fas fa-play"></i>';
+                isVideoPlaying = false;
+            } else {
+                playPauseBtn.innerHTML = '<i class="fas fa-pause"></i>';
+                isVideoPlaying = true;
+            }
+        }
+        
+        // Atualizar duração do vídeo
+        function updateVideoDuration() {
+            const duration = videoPlayer.duration;
+            durationEl.textContent = formatTime(duration);
+        }
+        
+        // Atualizar barra de progresso
+        function updateProgress() {
+            const currentTime = videoPlayer.currentTime;
+            const duration = videoPlayer.duration;
+            
+            if (duration) {
+                const progressPercent = (currentTime / duration) * 100;
+                progress.style.width = `${progressPercent}%`;
+                currentTimeEl.textContent = formatTime(currentTime);
+            }
+        }
+        
+        // Buscar posição no vídeo
+        function seekVideo(e) {
+            const rect = progressBar.getBoundingClientRect();
+            const pos = (e.clientX - rect.left) / rect.width;
+            videoPlayer.currentTime = pos * videoPlayer.duration;
+        }
+        
+        // Buscar posição relativa no vídeo
+        function seekRelative(seconds) {
+            videoPlayer.currentTime += seconds;
+        }
+        
+        // Ajustar volume
+        function adjustVolume(e) {
+            const rect = volumeSlider.getBoundingClientRect();
+            const pos = (e.clientX - rect.left) / rect.width;
+            const volume = Math.max(0, Math.min(1, pos));
+            
+            videoPlayer.volume = volume;
+            updateVolumeDisplay();
+        }
+        
+        // Atualizar display do volume
+        function updateVolumeDisplay() {
+            const volume = videoPlayer.volume;
+            volumeLevel.style.width = `${volume * 100}%`;
+            
+            // Atualizar ícone do volume
+            let volumeIcon = 'fa-volume-up';
+            if (volume === 0) {
+                volumeIcon = 'fa-volume-mute';
+            } else if (volume < 0.5) {
+                volumeIcon = 'fa-volume-down';
+            }
+            
+            volumeBtn.innerHTML = `<i class="fas ${volumeIcon}"></i>`;
+        }
+        
+        // Alternar mudo
+        function toggleMute() {
+            videoPlayer.muted = !videoPlayer.muted;
+            
+            if (videoPlayer.muted) {
+                volumeBtn.innerHTML = '<i class="fas fa-volume-mute"></i>';
+                volumeLevel.style.width = '0%';
+            } else {
+                updateVolumeDisplay();
+            }
+        }
+        
+        // Alternar tela cheia
+        function toggleFullscreen() {
+            if (!document.fullscreenElement && 
+                !document.webkitFullscreenElement && 
+                !document.mozFullScreenElement && 
+                !document.msFullscreenElement) {
+                // Entrar em tela cheia
+                if (playerContainer.requestFullscreen) {
+                    playerContainer.requestFullscreen();
+                } else if (playerContainer.webkitRequestFullscreen) {
+                    playerContainer.webkitRequestFullscreen();
+                } else if (playerContainer.mozRequestFullScreen) {
+                    playerContainer.mozRequestFullScreen();
+                } else if (playerContainer.msRequestFullscreen) {
+                    playerContainer.msRequestFullscreen();
+                }
+                isFullscreen = true;
+                fullscreenBtn.innerHTML = '<i class="fas fa-compress"></i>';
+            } else {
+                // Sair da tela cheia
+                if (document.exitFullscreen) {
+                    document.exitFullscreen();
+                } else if (document.webkitExitFullscreen) {
+                    document.webkitExitFullscreen();
+                } else if (document.mozCancelFullScreen) {
+                    document.mozCancelFullScreen();
+                } else if (document.msExitFullscreen) {
+                    document.msExitFullscreen();
+                }
+                isFullscreen = false;
+                fullscreenBtn.innerHTML = '<i class="fas fa-expand"></i>';
+            }
+        }
+        
+        // Lidar com mudanças no estado de tela cheia
+        function handleFullscreenChange() {
+            if (!document.fullscreenElement && 
+                !document.webkitFullscreenElement && 
+                !document.mozFullScreenElement && 
+                !document.msFullscreenElement) {
+                // Saiu da tela cheia
+                isFullscreen = false;
+                fullscreenBtn.innerHTML = '<i class="fas fa-expand"></i>';
+            } else {
+                // Entrou na tela cheia
+                isFullscreen = true;
+                fullscreenBtn.innerHTML = '<i class="fas fa-compress"></i>';
+            }
+        }
+        
+        // Formatar tempo (segundos para mm:ss)
+        function formatTime(seconds) {
+            const mins = Math.floor(seconds / 60);
+            const secs = Math.floor(seconds % 60);
+            return `${mins}:${secs < 10 ? '0' : ''}${secs}`;
+        }
+        
+        // Controles de teclado
+        document.addEventListener('keydown', function(e) {
+            switch(e.key) {
+                case 'Escape':
+                    // Primeiro tenta sair da tela cheia se estiver nesse modo
+                    if (document.fullscreenElement || 
+                        document.webkitFullscreenElement || 
+                        document.mozFullScreenElement || 
+                        document.msFullscreenElement) {
+                        // Permite que o navegador saia da tela cheia primeiro
+                        // Depois de sair da tela cheia, o próximo ESC voltará à página anterior
+                        if (!e.defaultPrevented) {
+                            return; // Deixa o navegador lidar com sair da tela cheia
+                        }
+                    }
+                    // Se não estiver em tela cheia ou já saiu dela, volta à página anterior
+                    e.preventDefault();
+                    goBackToPreviousPage();
+                    break;
+                    
+                case ' ':
+                case 'k':
+                    e.preventDefault();
+                    togglePlayPause(e);
+                    break;
+                case 'ArrowLeft':
+                    e.preventDefault();
+                    seekRelative(-5);
+                    break;
+                case 'ArrowRight':
+                    e.preventDefault();
+                    seekRelative(5);
+                    break;
+                case 'f':
+                    e.preventDefault();
+                    toggleFullscreen();
+                    break;
+                case 'm':
+                    e.preventDefault();
+                    toggleMute();
+                    break;
+            }
+        });
+        
+        // Detectar quando o usuário sai da tela cheia (para gerenciar comportamento do ESC)
+        let wasFullscreen = false;
+        document.addEventListener('fullscreenchange', function() {
+            const isCurrentlyFullscreen = !!(document.fullscreenElement || 
+                                            document.webkitFullscreenElement || 
+                                            document.mozFullScreenElement || 
+                                            document.msFullscreenElement);
+            
+            // Se acabou de sair da tela cheia, marca que não está mais em tela cheia
+            if (wasFullscreen && !isCurrentlyFullscreen) {
+                wasFullscreen = false;
+            }
+        });
+        
+        // Inicializar quando o DOM estiver carregado
+        document.addEventListener('DOMContentLoaded', initPlayer);
+        
+        // Mostrar controles temporariamente ao iniciar
+        window.addEventListener('load', function() {
+            const controls = document.querySelector('.player-controls');
+            controls.style.opacity = '1';
+            setTimeout(() => {
+                if (!isVideoPlaying) {
+                    controls.style.opacity = '0';
+                }
+            }, 3000);
+        });
+    </script>
+</body>
+</html>
